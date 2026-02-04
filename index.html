@@ -2,202 +2,225 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Be My Valentine ❤️</title>
+<title>Be My Valentine 💖</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  height:100vh;
+  overflow:hidden;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(-45deg,#ff9a9e,#ff6fa5,#ffb3d9,#ff85b3);
+  background-size:400% 400%;
+  animation:bg 12s ease infinite;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
 }
 
-body {
-  height: 100vh;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ff9a9e, #ff6fa5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: 'Times New Roman', sans-serif;
+audio{display:none}
+canvas{position:fixed;top:0;left:0;pointer-events:none}
+
+.container{text-align:center;color:white;z-index:2;max-width:90%}
+
+h1{font-size:2.6rem;margin-bottom:25px}
+
+.buttons{
+  position:relative;
+  min-height:120px;
 }
 
-audio {
-  display: none;
+button{
+  padding:15px 40px;
+  font-size:1.2rem;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  margin:10px;
+  transition:.3s;
+  font-family:'Poppins',sans-serif;
 }
 
-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
+#yes{
+  background:#ff2f6e;
+  color:white;
+  box-shadow:0 0 20px rgba(255,47,110,.6);
 }
+#yes:hover{transform:scale(1.15)}
 
-.container {
-  text-align: center;
-  z-index: 2;
-}
-
-#question {
-  font-size: 2.8rem;
-  color: white;
-  margin-bottom: 40px;
-}
-
-button {
-  padding: 15px 40px;
-  font-size: 1.2rem;
-  border: none;
-  border-radius: 30px;
-  cursor: pointer;
-  margin: 10px;
-  font-family: 'Times New Roman', sans-serif;
-}
-
-#yes {
-  background-color: #ff2f6e;
-  color: white;
-}
-
-#no {
-  background-color: white;
-  color: #ff2f6e;
-  position: absolute;
+#no{
+  background:white;
+  color:#ff2f6e;
+  position:absolute;
 }
 
 /* Floating hearts */
-.heart {
-  position: fixed;
-  bottom: -20px;
-  font-size: 22px;
-  animation: floatUp 6s linear forwards;
-  opacity: 0.8;
-  pointer-events: none;
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:22px;
+  animation:float 6s linear forwards;
+  pointer-events:none;
+}
+@keyframes float{
+  to{transform:translateY(-110vh);opacity:0}
 }
 
-@keyframes floatUp {
-  to {
-    transform: translateY(-110vh);
-    opacity: 0;
-  }
+/* Cursor hearts */
+.cursor-heart{
+  position:fixed;
+  font-size:14px;
+  pointer-events:none;
+  animation:fade .8s forwards;
+}
+@keyframes fade{
+  to{opacity:0;transform:translateY(-20px)}
+}
+
+.replay{
+  margin-top:25px;
+  font-size:1rem;
+  cursor:pointer;
+  opacity:.85;
+}
+.replay:hover{opacity:1}
+
+.valentine-gif{
+  width:280px;
+  max-width:90%;
+  border-radius:20px;
+  margin:25px auto;
+  display:block;
+  box-shadow:0 20px 40px rgba(0,0,0,.35);
 }
 </style>
 </head>
 
 <body>
 
-<!-- 🎵 MUSIC -->
-<audio id="bgMusic" loop>
-  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+<audio id="music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3">
 </audio>
 
-<!-- 🎆 FIREWORK CANVAS -->
 <canvas id="fireworks"></canvas>
 
 <div class="container" id="content">
-  <h1 id="question">Will you be my Valentine? 💘</h1>
-  <button id="yes">Yes 💖</button>
-  <button id="no">No 💔</button>
+  <h1>Hey 💖<br>Will you be my Valentine?</h1>
+  <div class="buttons" id="btnArea">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 💔</button>
+  </div>
 </div>
 
 <script>
-/* ---------- MUSIC ---------- */
-const music = document.getElementById("bgMusic");
-
-/* ---------- NO BUTTON ---------- */
+const music = document.getElementById("music");
+const content = document.getElementById("content");
 const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+
+/* ✅ SAFE NO BUTTON MOVEMENT */
 noBtn.addEventListener("mouseover", () => {
-  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
-  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+  yesBtn.style.transform = "scale(1.2)";
+
+  const padding = 20;
+  const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+  const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+  const x = Math.max(padding, Math.random() * maxX);
+  const y = Math.max(padding, Math.random() * maxY);
+
   noBtn.style.left = x + "px";
   noBtn.style.top = y + "px";
 });
 
-/* ---------- HEARTS ---------- */
+/* Floating hearts */
 setInterval(() => {
-  const heart = document.createElement("div");
-  heart.className = "heart";
-  heart.textContent = "❤️";
-  heart.style.left = Math.random() * 100 + "vw";
-  heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
-  document.body.appendChild(heart);
-  setTimeout(() => heart.remove(), 6000);
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "💖";
+  h.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 6000);
 }, 300);
 
-/* ---------- FIREWORKS ---------- */
-const canvas = document.getElementById("fireworks");
-const ctx = canvas.getContext("2d");
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+/* Cursor hearts */
+document.addEventListener("mousemove", e => {
+  const h = document.createElement("div");
+  h.className = "cursor-heart";
+  h.textContent = "💖";
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 800);
+});
 
-function firework(x, y) {
-  const particles = [];
-  for (let i = 0; i < 80; i++) {
-    particles.push({
-      x, y,
-      angle: Math.random() * Math.PI * 2,
-      speed: Math.random() * 6 + 2,
-      alpha: 1,
-      color: `hsl(${Math.random()*360},100%,60%)`
-    });
-  }
+/* Fireworks */
+const c = document.getElementById("fireworks");
+const ctx = c.getContext("2d");
+c.width = innerWidth;
+c.height = innerHeight;
 
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach(p => {
-      p.x += Math.cos(p.angle) * p.speed;
-      p.y += Math.sin(p.angle) * p.speed;
-      p.alpha -= 0.015;
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-      ctx.fill();
+function fire(x, y) {
+  const p = [];
+  for (let i = 0; i < 80; i++)
+    p.push({x,y,a:Math.random()*2*Math.PI,s:Math.random()*6+2,l:1});
+  (function anim(){
+    ctx.clearRect(0,0,c.width,c.height);
+    p.forEach(o=>{
+      o.x+=Math.cos(o.a)*o.s;
+      o.y+=Math.sin(o.a)*o.s;
+      o.l-=.02;
+      ctx.globalAlpha=o.l;
+      ctx.fillStyle=`hsl(${Math.random()*360},100%,70%)`;
+      ctx.beginPath();ctx.arc(o.x,o.y,3,0,2*Math.PI);ctx.fill();
     });
-    ctx.globalAlpha = 1;
-    if (particles[0].alpha > 0) requestAnimationFrame(animate);
-  }
-  animate();
+    ctx.globalAlpha=1;
+    if(p[0].l>0)requestAnimationFrame(anim);
+  })();
 }
 
-/* ---------- YES CLICK ---------- */
-document.getElementById("yes").addEventListener("click", () => {
-
-  // 🎵 play music
-  music.volume = 0.4;
+/* YES CLICK */
+yesBtn.onclick = () => {
+  music.volume = 0;
   music.play();
+  let v = 0;
+  const fade = setInterval(() => {
+    if (v < .5) { v += .01; music.volume = v; }
+    else clearInterval(fade);
+  }, 100);
 
-  // 🎆 fireworks burst
-  for (let i = 0; i < 6; i++) {
-    setTimeout(() => {
-      firework(
-        Math.random() * window.innerWidth,
-        Math.random() * window.innerHeight * 0.6
-      );
-    }, i * 300);
-  }
+  for (let i = 0; i < 5; i++)
+    setTimeout(() => fire(Math.random()*innerWidth, Math.random()*innerHeight/2), i*300);
 
-  // 🎁 content change
-  document.getElementById("content").innerHTML = `
-    <h1 style="font-size:3rem; color:white;">YAYYY 😍💖</h1>
+  content.innerHTML = `
+    <h1 id="type"></h1>
 
-    <img
+    <img 
       src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif"
-      style="
-        width:280px;
-        max-width:90%;
-        border-radius:20px;
-        margin:25px 0;
-        box-shadow:0 20px 40px rgba(0,0,0,0.3);
-      "
+      class="valentine-gif"
     >
 
-    <p style="font-size:1.6rem; color:white;">
-      You made my day 💕
-    </p>
+    <p style="font-size:1.5rem;">You just made my heart very happy 💕</p>
+    <div class="replay" onclick="location.reload()">🔁 Relive this moment</div>
   `;
-});
+
+  const msg = "I’ve been waiting a long time to ask you this… 💌";
+  let i = 0;
+  const t = document.getElementById("type");
+  (function type(){
+    if (i < msg.length) {
+      t.innerHTML += msg[i++];
+      setTimeout(type, 60);
+    }
+  })();
+};
 </script>
 
 </body>
